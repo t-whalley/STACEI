@@ -2,6 +2,7 @@ import argparse
 import sys
 import os
 
+
 def _parse_args():
     """
     Parse the command line arguments
@@ -37,8 +38,8 @@ def _parse_args():
     parser.add_argument("--outdir", "-O", dest="outdir", required=False, type=str, default="",
                         help="Output directory, if not specified the output will be written to the name of the PDB")
     parser.add_argument("--clean-up", "-Cu", dest="cleanup", action="store_true", help="Flag. If provided then clean"
-                        " up will occur after the script finishes (regardless of success or failure). This means the"
-                        "tmp folder will be deleted")
+                                                                                       " up will occur after the script finishes (regardless of success or failure). This means the"
+                                                                                       "tmp folder will be deleted")
     args = parser.parse_args()
     return args
 
@@ -53,16 +54,24 @@ def check_parse():
     classes = [1, 2]
 
     if os.path.isfile(args.infile) is False:
-        sys.exit("Input PDB could not be found")
+        sys.exit("Input structure could not be found")
+
+    if args.infile.lower().endswith(".pdb") or args.infile.lower().endswith(".pdb.gz"):
+        file_type = "PDB"
+    elif args.infile.lower().endswith(".cif") or args.infile.lower().endswith(".cif.gz") or \
+            args.infile.lower().endswith(".mmcif") or args.infile.lower().endswith(".mmcif.gz"):
+        file_type = "CIF"
+    else:
+        sys.exit("File must have a .pdb or .cif/.mmcif extension. They can be zipped (e.g. end in .gz)")
 
     if args.chains is None and args.mhc_class is None:
-        return args, True
+        return args, True, file_type
     elif args.chains is not None and args.mhc_class is not None:
         if args.mhc_class not in classes:
             sys.exit("MHC class must be 1 or 2")
 
         if len(args.chains) != 5 and args.chains is not None:
             sys.exit("Chains argument must be exactly 5 letters")
-        return args, False
+        return args, False, file_type
     else:
         sys.exit("Chains argument and MHC argument must be supplied together or not all")
