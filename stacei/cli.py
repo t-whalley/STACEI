@@ -40,6 +40,7 @@ def _parse_args():
     parser.add_argument("--clean-up", "-Cu", dest="cleanup", action="store_true", help="Flag. If provided then clean"
                                                                                        " up will occur after the script finishes (regardless of success or failure). This means the"
                                                                                        "tmp folder will be deleted")
+    parser.add_argument("--verbose", "-V", dest="verbose", action="store_true", help="Flag. Include verbose logging")
     args = parser.parse_args()
     return args
 

@@ -1,36 +1,43 @@
 """
 class for parsing structure files and creating a unified structure
 """
-
 import os
 
 from .data.constants import pdb_ranges, cif_names
 
-class StructureParser:
-    def __init__(self, path, name=None):
+def verbose(statement, verbosity):
+    if verbosity:
+        print(statement)
+    else:
+        pass
+
+class StructureParserInit:
+    def __init__(self, path, name=None, verbose=False):
         self.path = path
+        self.verbose = verbose
 
         if name is None:
             self.name = os.path.basename(path).split(".")[0]
         else:
             self.name = name
 
-class PDBParser(StructureParser):
-    def __init__(self, path, name = None):
-        StructureParser.__init__(self, path, name = None)
+        self.compressed = False
+        if path.endswith(".gz"):
+            self.compressed = True
 
+class PDBParser(StructureParserInit):
+    def __init__(self, path, name = None):
+        StructureParserInit.__init__(self, path, name = None)
+        verbose("Reading in lines of PDB File", self.verbose)
         self.column_indexes = pdb_ranges
-        self.atom_contents = self.read_pdb()
+        self.atom_contents = self.read_pdb_file()
 
     def parse_line(self, line, item):
-        print(line)
-        print(item)
         pdb_str = list(self.column_indexes[item])
-        print(pdb_str)
         pdb_str = "".join([line[x] for x in pdb_str]).strip()
         return pdb_str
 
-    def read_pdb(self):
+    def read_pdb_file(self):
         contents = []
 
         with open(self.path) as f:
@@ -44,12 +51,14 @@ class PDBParser(StructureParser):
         return contents
 
 
-class CIFParser(StructureParser):
+class CIFParser(StructureParserInit):
     def __init__(self, path, name = None):
-        StructureParser.__init__(self, path, name = None)
+        StructureParserInit.__init__(self, path, name = None)
 
+        verbose("Getting Indices from CIF file", self.verbose)
         self.cif_atom_indices = self.get_atom_indexes()
-        self.atom_contents = self.read_mmcif()
+        verbose("Reading in lines of CIF file", self.verbose)
+        self.atom_contents = self.read_cif_file()
 
     def get_atom_indexes(self):
         index = -1
@@ -64,7 +73,7 @@ class CIFParser(StructureParser):
 
         return atom_site_indices
 
-    def read_mmcif(self):
+    def read_cif_file(self):
         contents = []
         with open(self.path) as f:
             for line in f:
@@ -76,3 +85,30 @@ class CIFParser(StructureParser):
 
                     contents.append(line_dict)
         return contents
+
+class StructureParser(PDBParser, CIFParser):
+    def __init__(self, path, name = None, filetype="auto", verbose=False):
+        self.column_indexes = pdb_ranges
+
+        StructureParserInit.__init__(self, path, name=None)
+        if filetype == "auto":
+            extension = path.split(name)[-1]
+            if self.compressed:
+                extension = extension.replace(".gz", "")
+
+            if extension.lower().endswith("cif"):
+                self.filetype = "cif"
+            elif extension.lower().endswith("pdb"):
+                self.filetype = "pdb"
+            else:
+                raise Exception("Invalid File extension. Run `STACEI --help` for more information")
+
+            if self.filetype == "pdb":
+                PDBParser.__init__(self, path, name = name)
+            if self.filetype == "cif":
+                CIFParser.__init__(self, path, name = name)
+
+        if filetype == "pdb":
+            PDBParser.__init__(self, path, name=name)
+        if filetype == "cif":
+            CIFParser.__init__(self, path, name=name)
