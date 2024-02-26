@@ -19,6 +19,7 @@ cif_names = {
     "_atom_site.label_atom_id": "ATOM_NAME",
     "_atom_site.label_alt_id": "ALT_LOC",
     "_atom_site.label_comp_id": "RESIDUE_SEQID",
+    "_atom_site.label_seq_id": "RESIDUE_NUM",
     "_atom_site.Cartn_x": "X_COORD",
     "_atom_site.Cartn_y": "Y_COORD",
     "_atom_site.Cartn_z": "Z_COORD",
