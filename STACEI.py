@@ -8,7 +8,8 @@ def main():
     if auto:
         structure = TCRpMHC(args.infile, verbose=args.verbose)
     else:
-        structure = TCRpMHC(args.infile, verbose=args.verbose, complex=args.chains, mhc_class=args.mhc_class)
+        structure = TCRpMHC(args.infile, verbose=args.verbose, chain_complex=args.chains, mhc_class=args.mhc_class)
+
     structure.annotate()
 
 if __name__ == "__main__":
